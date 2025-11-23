@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Products - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="products-page">
+    <div class="container">
+        <div class="products-header">
+            <h1>Our Products</h1>
+            <div class="category-filters">
+                <a href="{{ url_for('products') }}" class="filter-btn {% if not current_category %}active{% endif %}">All</a>
+                {% for category in categories %}
+                <a href="{{ url_for('products', category=category) }}" class="filter-btn {% if current_category == category %}active{% endif %}">
+                    {{ category }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="products-grid">
+            {% for product in products.items %}
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                        <img src="{{ product.image_url | product_image(product, '300x300') }}" alt="{{ product.name }}" class="product-image">
+                    </a>
+                    <div class="product-overlay">
+                        <button class="quick-view-btn" onclick="window.location.href='{{ url_for('product_detail', product_id=product.id) }}'">
+                            <i class="fas fa-eye"></i> Quick View
+                        </button>
+                        {% if current_user.is_authenticated %}
+                        <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}" class="add-to-cart-form">
+                            <button type="submit" class="add-to-cart-btn">
+                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('add_to_wishlist', product_id=product.id) }}" class="add-to-wishlist-form">
+                            <button type="submit" class="add-to-wishlist-btn">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">{{ product.category }}</span>
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <p class="product-price">₹{{ "%.2f"|format(product.price) }}</p>
+                </div>
+            </div>
+            {% else %}
+            <div class="no-products">
+                <p>No products found in this category.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if products.pages > 1 %}
+        <div class="pagination">
+            {% if products.has_prev %}
+            <a href="{{ url_for('products', page=products.prev_num, category=current_category) }}" class="page-link">Previous</a>
+            {% endif %}
+            
+            {% for page_num in products.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    {% if page_num == products.page %}
+                    <span class="page-link active">{{ page_num }}</span>
+                    {% else %}
+                    <a href="{{ url_for('products', page=page_num, category=current_category) }}" class="page-link">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                    <span class="page-link">...</span>
+                {% endif %}
+            {% endfor %}
+            
+            {% if products.has_next %}
+            <a href="{{ url_for('products', page=products.next_num, category=current_category) }}" class="page-link">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

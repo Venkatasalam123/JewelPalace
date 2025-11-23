@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Banner Carousel -->
+<section class="banner-section">
+    <div class="banner-carousel">
+        <div class="banner-slide active">
+            <div class="banner-content">
+                <div class="banner-image">
+                    <img src="{{ url_for('static', filename='images/products/ring.jpg') }}" alt="Gold Rings">
+                </div>
+                <div class="banner-image">
+                    <img src="{{ url_for('static', filename='images/products/watch1.jpeg') }}" alt="Gold Watch">
+                </div>
+            </div>
+        </div>
+        <div class="banner-slide">
+            <div class="banner-content">
+                <div class="banner-image">
+                    <img src="{{ url_for('static', filename='images/products/exclusive collection 1.png') }}" alt="Silver Jewelry">
+                </div>
+                <div class="banner-image">
+                    <img src="{{ url_for('static', filename='images/products/exclusive collection 2.png') }}" alt="Exclusive Collection">
+                </div>
+            </div>
+        </div>
+    </div>
+    <button class="banner-nav banner-prev" onclick="changeBannerSlide(-1)">
+        <i class="fas fa-chevron-left"></i>
+    </button>
+    <button class="banner-nav banner-next" onclick="changeBannerSlide(1)">
+        <i class="fas fa-chevron-right"></i>
+    </button>
+</section>
+
+<!-- New Arrivals Section -->
+<section class="new-arrivals-section">
+    <div class="container">
+        <h2 class="section-title">New Arrivals</h2>
+        <div class="products-grid">
+            {% for product in new_arrivals %}
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                        <img src="{{ product.image_url | product_image(product, '300x300') }}" alt="{{ product.name }}" class="product-image">
+                    </a>
+                    <div class="product-overlay">
+                        <button class="quick-view-btn" onclick="window.location.href='{{ url_for('product_detail', product_id=product.id) }}'">
+                            <i class="fas fa-eye"></i> Quick View
+                        </button>
+                        {% if current_user.is_authenticated %}
+                        <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}" class="add-to-cart-form">
+                            <button type="submit" class="add-to-cart-btn">
+                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('add_to_wishlist', product_id=product.id) }}" class="add-to-wishlist-form">
+                            <button type="submit" class="add-to-wishlist-btn">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">{{ product.category }}</span>
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <p class="product-price">₹{{ "%.2f"|format(product.price) }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Exclusive Collections Section -->
+<section class="exclusive-collections-section">
+    <div class="container">
+        <div class="collections-header">
+            <h2>Exclusive Collections</h2>
+            <p>Our campaigns, the latest trends and new collections</p>
+        </div>
+        <div class="collections-grid">
+            <div class="collection-main">
+                <img src="{{ url_for('static', filename='images/products/exclusive collection 3.png') }}" alt="Traditional Gold Jewelry">
+            </div>
+            <div class="collection-side">
+                <div class="collection-item">
+                    <img src="{{ url_for('static', filename='images/products/exclusive collection 1.png') }}" alt="Peacock Necklace">
+                </div>
+                <div class="collection-item">
+                    <img src="{{ url_for('static', filename='images/products/exclusive collection 2.png') }}" alt="Temple Jewelry">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Exclusive Designs Section -->
+<section class="exclusive-designs-section">
+    <div class="container">
+        <h2 class="section-title">Exclusive Designs</h2>
+        <div class="designs-grid">
+            <div class="design-card">
+                <img src="{{ url_for('static', filename='images/products/man.jpeg') }}" alt="Man Collection">
+                <div class="design-overlay">
+                    <span class="discount-badge">50% OFF</span>
+                    <h3>Man</h3>
+                    <a href="{{ url_for('products', category='Gold') }}" class="explore-btn">Explore Items</a>
+                </div>
+            </div>
+            <div class="design-card">
+                <img src="{{ url_for('static', filename='images/products/women1.jpeg') }}" alt="Women Collection">
+                <div class="design-overlay">
+                    <span class="discount-badge">40% OFF</span>
+                    <h3>Women</h3>
+                    <a href="{{ url_for('products', category='Silver') }}" class="explore-btn">Explore Items</a>
+                </div>
+            </div>
+            <div class="design-card">
+                <img src="{{ url_for('static', filename='images/products/kid1.jpeg') }}" alt="Kids Collection">
+                <div class="design-overlay">
+                    <span class="discount-badge">60% OFF</span>
+                    <h3>Kids</h3>
+                    <a href="{{ url_for('products', category='92.5 Silver') }}" class="explore-btn">Explore Items</a>
+                </div>
+            </div>
+            <div class="design-card">
+                <img src="{{ url_for('static', filename='images/products/gift.jpeg') }}" alt="Gift Collection">
+                <div class="design-overlay">
+                    <h3>Gifts</h3>
+                    <a href="{{ url_for('products') }}" class="explore-btn">Explore Items</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="testimonials-section">
+    <div class="container">
+        <div class="testimonials-header">
+            <h2 class="section-title">What Our Customers Say</h2>
+            <p class="testimonials-subtitle">Trusted by thousands of satisfied customers</p>
+        </div>
+        <div class="testimonials-carousel" id="testimonialsCarousel">
+            {% for testimonial in testimonials %}
+            <div class="testimonial-slide {% if loop.first %}active{% endif %}">
+                <div class="testimonial-card">
+                    <div class="testimonial-quote-icon">
+                        <i class="fas fa-quote-left"></i>
+                    </div>
+                    <div class="testimonial-rating">
+                        {% for i in range(testimonial.rating) %}
+                        <i class="fas fa-star"></i>
+                        {% endfor %}
+                    </div>
+                    <p class="testimonial-text">"{{ testimonial.text }}"</p>
+                    <div class="testimonial-author-info">
+                        <div class="testimonial-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="testimonial-author-details">
+                            <p class="testimonial-author-name">{{ testimonial.customer_name }}</p>
+                            <p class="testimonial-author-role">Verified Customer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="testimonial-dots">
+            {% for testimonial in testimonials %}
+            <span class="dot {% if loop.first %}active{% endif %}" onclick="currentTestimonial({{ loop.index0 }})"></span>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Service Features Section -->
+<section class="service-features-section">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature-item">
+                <i class="fas fa-truck"></i>
+                <span>Super Delivery</span>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-lock"></i>
+                <span>Secure Payment</span>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-undo"></i>
+                <span>Return & Refund</span>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-headset"></i>
+                <span>24/7 Support</span>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-cog"></i>
+                <span>Friendly Services</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Company Values Section -->
+<section class="company-values-section">
+    <div class="container">
+        <div class="values-grid">
+            <div class="value-item">
+                <i class="fas fa-chart-line"></i>
+                <p>Legacy Of</p>
+                <p class="value-highlight">53 Years</p>
+            </div>
+            <div class="value-item">
+                <i class="fas fa-gem"></i>
+                <p>Trending</p>
+                <p class="value-highlight">Designs</p>
+            </div>
+            <div class="value-item">
+                <i class="fas fa-hammer"></i>
+                <p>Exquisite</p>
+                <p class="value-highlight">Craftsmanship</p>
+            </div>
+            <div class="value-item">
+                <i class="fas fa-handshake"></i>
+                <p>Trust &</p>
+                <p class="value-highlight">Value</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentBannerSlide = 0;
+
+function changeBannerSlide(direction) {
+    const slides = document.querySelectorAll('.banner-slide');
+    currentBannerSlide += direction;
+    
+    if (currentBannerSlide >= slides.length) {
+        currentBannerSlide = 0;
+    } else if (currentBannerSlide < 0) {
+        currentBannerSlide = slides.length - 1;
+    }
+    
+    slides.forEach((slide, index) => {
+        slide.classList.toggle('active', index === currentBannerSlide);
+    });
+}
+
+// Auto-advance banner every 5 seconds
+setInterval(() => changeBannerSlide(1), 5000);
+</script>
+{% endblock %}
+

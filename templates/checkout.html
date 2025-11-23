@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="checkout-page">
+    <div class="container">
+        <h1>Checkout</h1>
+        
+        <div class="checkout-content">
+            <div class="checkout-form-section">
+                <h2>Shipping Information</h2>
+                <form method="POST" class="checkout-form">
+                    <div class="form-group">
+                        <label for="shipping_address">Shipping Address</label>
+                        <textarea id="shipping_address" name="shipping_address" rows="5" required placeholder="Enter your complete shipping address"></textarea>
+                    </div>
+                    <div class="payment-notice">
+                        <i class="fas fa-info-circle"></i>
+                        <p>Payment integration will be added in the future. For now, orders will be processed manually.</p>
+                    </div>
+                    <button type="submit" class="btn-primary">Place Order</button>
+                </form>
+            </div>
+            
+            <div class="order-summary-section">
+                <h2>Order Summary</h2>
+                <div class="order-items">
+                    {% for item in cart_items %}
+                    <div class="order-item">
+                        <div class="order-item-image">
+                            <img src="{{ item.product.image_url | product_image(item.product, '80x80') }}" alt="{{ item.product.name }}">
+                        </div>
+                        <div class="order-item-details">
+                            <h4>{{ item.product.name }}</h4>
+                            <p>{{ item.product.category }}</p>
+                            <p>Quantity: {{ item.quantity }}</p>
+                        </div>
+                        <div class="order-item-price">
+                            ₹{{ "%.2f"|format(item.product.price * item.quantity) }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="order-totals">
+                    <div class="total-row">
+                        <span>Subtotal:</span>
+                        <span>₹{{ "%.2f"|format(total) }}</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Shipping:</span>
+                        <span>Free</span>
+                    </div>
+                    <div class="total-row final-total">
+                        <span>Total:</span>
+                        <span>₹{{ "%.2f"|format(total) }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

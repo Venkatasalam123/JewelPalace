@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="product-detail-page">
+    <div class="container">
+        <div class="product-detail">
+            <div class="product-detail-image">
+                <img src="{{ product.image_url | product_image(product, '600x600') }}" alt="{{ product.name }}">
+            </div>
+            <div class="product-detail-info">
+                <span class="product-category">{{ product.category }}</span>
+                <h1 class="product-title">{{ product.name }}</h1>
+                <p class="product-price">₹{{ "%.2f"|format(product.price) }}</p>
+                
+                {% if product.description %}
+                <div class="product-description">
+                    <h3>Description</h3>
+                    <p>{{ product.description }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="product-stock">
+                    {% if product.stock > 0 %}
+                    <span class="in-stock">In Stock ({{ product.stock }} available)</span>
+                    {% else %}
+                    <span class="out-of-stock">Out of Stock</span>
+                    {% endif %}
+                </div>
+                
+                {% if current_user.is_authenticated %}
+                <div class="product-actions">
+                    <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}" style="display: inline-block;">
+                        <div class="quantity-selector">
+                            <label for="quantity">Quantity:</label>
+                            <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock if product.stock > 0 else 1 }}">
+                        </div>
+                        <button type="submit" class="btn-primary" {% if product.stock == 0 %}disabled{% endif %}>
+                            <i class="fas fa-shopping-cart"></i> Add to Cart
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('add_to_wishlist', product_id=product.id) }}" style="display: inline-block; margin-left: 10px;">
+                        <button type="submit" class="btn-secondary">
+                            <i class="far fa-heart"></i> Add to Wishlist
+                        </button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="product-actions">
+                    <a href="{{ url_for('login') }}" class="btn-primary">Login to Purchase</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if related_products %}
+        <div class="related-products">
+            <h2>Related Products</h2>
+            <div class="products-grid">
+                {% for related_product in related_products %}
+                <div class="product-card">
+                    <div class="product-image-wrapper">
+                        <a href="{{ url_for('product_detail', product_id=related_product.id) }}">
+                            <img src="{{ related_product.image_url | product_image(related_product, '300x300') }}" alt="{{ related_product.name }}" class="product-image">
+                        </a>
+                        <div class="product-overlay">
+                            <button class="quick-view-btn" onclick="window.location.href='{{ url_for('product_detail', product_id=related_product.id) }}'">
+                                <i class="fas fa-eye"></i> Quick View
+                            </button>
+                            {% if current_user.is_authenticated %}
+                            <form method="POST" action="{{ url_for('add_to_cart', product_id=related_product.id) }}" class="add-to-cart-form">
+                                <button type="submit" class="add-to-cart-btn">
+                                    <i class="fas fa-shopping-cart"></i> Add to Cart
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">{{ related_product.category }}</span>
+                        <h3 class="product-name">{{ related_product.name }}</h3>
+                        <p class="product-price">₹{{ "%.2f"|format(related_product.price) }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

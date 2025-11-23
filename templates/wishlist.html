@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Wishlist - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="wishlist-page">
+    <div class="container">
+        <h1>My Wishlist</h1>
+        
+        {% if wishlist_items %}
+        <div class="wishlist-grid">
+            {% for item in wishlist_items %}
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    <a href="{{ url_for('product_detail', product_id=item.product.id) }}">
+                        <img src="{{ item.product.image_url | product_image(item.product, '300x300') }}" alt="{{ item.product.name }}" class="product-image">
+                    </a>
+                    <div class="product-overlay">
+                        <button class="quick-view-btn" onclick="window.location.href='{{ url_for('product_detail', product_id=item.product.id) }}'">
+                            <i class="fas fa-eye"></i> Quick View
+                        </button>
+                        <form method="POST" action="{{ url_for('add_to_cart', product_id=item.product.id) }}" class="add-to-cart-form">
+                            <button type="submit" class="add-to-cart-btn">
+                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">{{ item.product.category }}</span>
+                    <h3 class="product-name">{{ item.product.name }}</h3>
+                    <p class="product-price">₹{{ "%.2f"|format(item.product.price) }}</p>
+                    <form method="POST" action="{{ url_for('remove_from_wishlist', wishlist_item_id=item.id) }}" class="remove-wishlist-form">
+                        <button type="submit" class="remove-wishlist-btn">
+                            <i class="fas fa-trash"></i> Remove from Wishlist
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-wishlist">
+            <i class="far fa-heart"></i>
+            <h2>Your wishlist is empty</h2>
+            <p>Add products to your wishlist to save them for later.</p>
+            <a href="{{ url_for('products') }}" class="btn-primary">Browse Products</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
